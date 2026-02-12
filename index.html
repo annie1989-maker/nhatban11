@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu học tập – Nhật Bản</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #FFFDF0; /* Light Yellow Tint */
+        }
+        .bg-custom-yellow { background-color: #FFD700; }
+        .bg-custom-blue { background-color: #003366; }
+        .bg-custom-pink { background-color: #FF1493; }
+        .text-custom-blue { color: #003366; }
+        .text-custom-pink { color: #FF1493; }
+        .border-custom-blue { border-color: #003366; }
+        
+        .question-card {
+            transition: all 0.3s ease;
+            border-width: 4px;
+            border-color: transparent;
+        }
+        .correct-border { border-color: #22c55e !important; } /* Green-500 */
+        .wrong-border { border-color: #ef4444 !important; }   /* Red-500 */
+
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+        .draggable:active { cursor: grabbing; }
+        
+        .drop-zone {
+            min-height: 80px;
+            transition: background-color 0.2s;
+        }
+
+        /* 16:9 Aspect Ratio Container */
+        .aspect-16-9-container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 20, 147, 0.3);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="aspect-16-9-container">
+        <!-- SCREEN 1: LOGIN -->
+        <div id="login-screen" class="bg-custom-yellow rounded-3xl p-10 shadow-2xl flex flex-col items-center justify-center min-h-[500px] text-center">
+            <h1 class="text-4xl font-bold text-custom-blue mb-2">🌸 PHIẾU HỌC TẬP – NHẬT BẢN</h1>
+            <p class="text-lg text-custom-blue opacity-80 mb-8 font-medium">Môn: Địa lí | Lớp: 11</p>
+            
+            <div class="w-full max-w-md space-y-4">
+                <div>
+                    <label class="block text-left font-bold text-custom-blue mb-1">HỌ VÀ TÊN *</label>
+                    <input type="text" id="name-input" class="w-full p-4 rounded-2xl border-2 border-custom-blue text-lg" placeholder="Nhập họ và tên học sinh...">
+                </div>
+                <div>
+                    <label class="block text-left font-bold text-custom-blue mb-1">LỚP *</label>
+                    <input type="text" id="class-input" class="w-full p-4 rounded-2xl border-2 border-custom-blue text-lg" placeholder="Nhập lớp...">
+                </div>
+                <button onclick="startQuiz()" class="btn-start w-full bg-custom-pink text-white font-bold py-5 rounded-2xl text-2xl shadow-lg hover:scale-105 active:scale-95 transition-transform mt-4">
+                    BẮT ĐẦU LÀM BÀI
+                </button>
+            </div>
+            <p class="mt-6 text-sm text-custom-blue italic">Thời gian làm bài: 45 phút | Thang điểm: 20 điểm</p>
+        </div>
+
+        <!-- SCREEN 2: MAIN WORKSHEET -->
+        <div id="quiz-screen" class="hidden space-y-8 pb-20">
+            <!-- Header Info -->
+            <div class="bg-custom-blue text-white p-6 rounded-3xl shadow-xl flex flex-col md:flex-row justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold">🌸 Phiếu học tập: Nhật Bản</h2>
+                    <p class="opacity-90">Học sinh: <span id="display-name" class="font-bold text-custom-yellow"></span> | Lớp: <span id="display-class" class="font-bold text-custom-yellow"></span></p>
+                </div>
+                <div class="text-right mt-4 md:mt-0">
+                    <p class="text-sm">Chủ đề: Vị trí địa lí, tự nhiên, dân cư và xã hội</p>
+                    <p class="text-custom-yellow font-bold italic">Lưu ý: Chỉ tính điểm khi đúng 100% các ý trong câu.</p>
+                </div>
+            </div>
+
+            <!-- CÂU 1: KÉO THẢ -->
+            <div id="card-q1" class="question-card bg-white p-6 rounded-3xl shadow-md border-4 border-transparent">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-custom-pink">CÂU 1 – KÉO THẢ (4 điểm)</h3>
+                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-bold text-gray-500">Mỗi ý đúng: 0,5đ</span>
+                </div>
+                <p class="mb-4 font-medium text-gray-700">Yêu cầu: Kéo các đặc điểm vào đúng thành phần tự nhiên.</p>
+                
+                <!-- Draggable Items Pool -->
+                <div id="pool-q1" class="flex flex-wrap gap-2 p-4 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-300 mb-6 min-h-[100px]">
+                    <div id="drag-1" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="A">Địa hình nhiều núi, chiếm khoảng 3/4 diện tích</div>
+                    <div id="drag-2" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="C">Sông ngắn, dốc</div>
+                    <div id="drag-3" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="A">Nằm trong vành đai lửa Thái Bình Dương</div>
+                    <div id="drag-4" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="B">Khí hậu ôn hòa, mưa nhiều</div>
+                    <div id="drag-5" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="D">Nghèo tài nguyên khoáng sản</div>
+                    <div id="drag-6" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="C">Vùng biển rộng, giàu ngư trường</div>
+                    <div id="drag-7" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="A">Đồng bằng nhỏ hẹp, ven biển</div>
+                    <div id="drag-8" draggable="true" ondragstart="drag(event)" class="draggable bg-white border-2 border-custom-blue p-2 rounded-xl text-sm font-semibold shadow-sm" data-ans="A">Có nhiều núi lửa đang hoạt động</div>
+                </div>
+
+                <!-- Drop Zones -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-2xl border-2 border-blue-200">
+                        <h4 class="font-bold text-blue-800 mb-2">A. Địa hình</h4>
+                        <div id="drop-A" ondrop="drop(event)" ondragover="allowDrop(event)" class="drop-zone flex flex-col gap-2 p-2 bg-white/50 rounded-xl border-2 border-dashed border-blue-300"></div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-2xl border-2 border-green-200">
+                        <h4 class="font-bold text-green-800 mb-2">B. Khí hậu</h4>
+                        <div id="drop-B" ondrop="drop(event)" ondragover="allowDrop(event)" class="drop-zone flex flex-col gap-2 p-2 bg-white/50 rounded-xl border-2 border-dashed border-green-300"></div>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200">
+                        <h4 class="font-bold text-indigo-800 mb-2">C. Sông, biển</h4>
+                        <div id="drop-C" ondrop="drop(event)" ondragover="allowDrop(event)" class="drop-zone flex flex-col gap-2 p-2 bg-white/50 rounded-xl border-2 border-dashed border-indigo-300"></div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
+                        <h4 class="font-bold text-amber-800 mb-2">D. Khoáng sản</h4>
+                        <div id="drop-D" ondrop="drop(event)" ondragover="allowDrop(event)" class="drop-zone flex flex-col gap-2 p-2 bg-white/50 rounded-xl border-2 border-dashed border-amber-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CÂU 2: NỐI -->
+            <div id="card-q2" class="question-card bg-white p-6 rounded-3xl shadow-md border-4 border-transparent">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-custom-pink">CÂU 2 – NỐI (4 điểm)</h3>
+                </div>
+                <p class="mb-4 font-medium text-gray-700">Nối đặc điểm (trái) với hệ quả/ý nghĩa phù hợp (phải).</p>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-12 gap-4 items-center bg-gray-50 p-3 rounded-2xl">
+                        <div class="col-span-5 font-semibold text-custom-blue text-sm">1. Địa hình núi chiếm phần lớn diện tích</div>
+                        <div class="col-span-2 text-center text-custom-pink font-black">➡</div>
+                        <div class="col-span-5">
+                            <select id="q2-1" class="w-full p-2 rounded-xl border-2 border-gray-200 text-sm">
+                                <option value="">-- Chọn hệ quả --</option>
+                                <option value="A">A. Phát triển thủy điện</option>
+                                <option value="B">B. Đồng bằng ít, đất canh tác hạn chế</option>
+                                <option value="C">C. Phát triển đánh bắt hải sản</option>
+                                <option value="D">D. Phải nhập khẩu nguyên liệu</option>
+                                <option value="E">E. Thiếu lao động trẻ</option>
+                                <option value="F">F. Phát triển khoa học – công nghệ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-4 items-center bg-gray-50 p-3 rounded-2xl">
+                        <div class="col-span-5 font-semibold text-custom-blue text-sm">2. Nhiều sông ngắn, dốc</div>
+                        <div class="col-span-2 text-center text-custom-pink font-black">➡</div>
+                        <div class="col-span-5">
+                            <select id="q2-2" class="w-full p-2 rounded-xl border-2 border-gray-200 text-sm">
+                                <option value="">-- Chọn hệ quả --</option>
+                                <option value="A">A. Phát triển thủy điện</option>
+                                <option value="B">B. Đồng bằng ít, đất canh tác hạn chế</option>
+                                <option value="C">C. Phát triển đánh bắt hải sản</option>
+                                <option value="D">D. Phải nhập khẩu nguyên liệu</option>
+                                <option value="E">E. Thiếu lao động trẻ</option>
+                                <option value="F">F. Phát triển khoa học – công nghệ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-4 items-center bg-gray-50 p-3 rounded-2xl">
+                        <div class="col-span-5 font-semibold text-custom-blue text-sm">3. Nghèo khoáng sản</div>
+                        <div class="col-span-2 text-center text-custom-pink font-black">➡</div>
+                        <div class="col-span-5">
+                            <select id="q2-3" class="w-full p-2 rounded-xl border-2 border-gray-200 text-sm">
+                                <option value="">-- Chọn hệ quả --</option>
+                                <option value="A">A. Phát triển thủy điện</option>
+                                <option value="B">B. Đồng bằng ít, đất canh tác hạn chế</option>
+                                <option value="C">C. Phát triển đánh bắt hải sản</option>
+                                <option value="D">D. Phải nhập khẩu nguyên liệu</option>
+                                <option value="E">E. Thiếu lao động trẻ</option>
+                                <option value="F">F. Phát triển khoa học – công nghệ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-4 items-center bg-gray-50 p-3 rounded-2xl">
+                        <div class="col-span-5 font-semibold text-custom-blue text-sm">4. Vùng biển rộng, nơi gặp dòng biển nóng – lạnh</div>
+                        <div class="col-span-2 text-center text-custom-pink font-black">➡</div>
+                        <div class="col-span-5">
+                            <select id="q2-4" class="w-full p-2 rounded-xl border-2 border-gray-200 text-sm">
+                                <option value="">-- Chọn hệ quả --</option>
+                                <option value="A">A. Phát triển thủy điện</option>
+                                <option value="B">B. Đồng bằng ít, đất canh tác hạn chế</option>
+                                <option value="C">C. Phát triển đánh bắt hải sản</option>
+                                <option value="D">D. Phải nhập khẩu nguyên liệu</option>
+                                <option value="E">E. Thiếu lao động trẻ</option>
+                                <option value="F">F. Phát triển khoa học – công nghệ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-4 items-center bg-gray-50 p-3 rounded-2xl">
+                        <div class="col-span-5 font-semibold text-custom-blue text-sm">5. Dân số già</div>
+                        <div class="col-span-2 text-center text-custom-pink font-black">➡</div>
+                        <div class="col-span-5">
+                            <select id="q2-5" class="w-full p-2 rounded-xl border-2 border-gray-200 text-sm">
+                                <option value="">-- Chọn hệ quả --</option>
+                                <option value="A">A. Phát triển thủy điện</option>
+                                <option value="B">B. Đồng bằng ít, đất canh tác hạn chế</option>
+                                <option value="C">C. Phát triển đánh bắt hải sản</option>
+                                <option value="D">D. Phải nhập khẩu nguyên liệu</option>
+                                <option value="E">E. Thiếu lao động trẻ</option>
+                                <option value="F">F. Phát triển khoa học – công nghệ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-4 items-center bg-gray-50 p-3 rounded-2xl">
+                        <div class="col-span-5 font-semibold text-custom-blue text-sm">6. Trình độ dân trí cao</div>
+                        <div class="col-span-2 text-center text-custom-pink font-black">➡</div>
+                        <div class="col-span-5">
+                            <select id="q2-6" class="w-full p-2 rounded-xl border-2 border-gray-200 text-sm">
+                                <option value="">-- Chọn hệ quả --</option>
+                                <option value="A">A. Phát triển thủy điện</option>
+                                <option value="B">B. Đồng bằng ít, đất canh tác hạn chế</option>
+                                <option value="C">C. Phát triển đánh bắt hải sản</option>
+                                <option value="D">D. Phải nhập khẩu nguyên liệu</option>
+                                <option value="E">E. Thiếu lao động trẻ</option>
+                                <option value="F">F. Phát triển khoa học – công nghệ</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CÂU 3: TRẮC NGHIỆM -->
+            <div id="card-q3" class="question-card bg-white p-6 rounded-3xl shadow-md border-4 border-transparent">
+                <h3 class="text-xl font-bold text-custom-pink mb-6">CÂU 3 – TRẮC NGHIỆM (4 điểm)</h3>
+                
+                <div class="space-y-8">
+                    <!-- 3.1 -->
+                    <div>
+                        <p class="font-bold text-custom-blue mb-4">3.1: Nhật Bản có mùa đông lạnh nhất ở:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-1" value="A" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>A. Kiu-xiu</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-1" value="B" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>B. Xi-cô-cư</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-1" value="C" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>C. Hô-cai-đô</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-1" value="D" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>D. Hôn-su</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 3.2 -->
+                    <div>
+                        <p class="font-bold text-custom-blue mb-4">3.2: Đặc điểm nổi bật của dân số Nhật Bản hiện nay là:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-2" value="A" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>A. Gia tăng tự nhiên cao</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-2" value="B" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>B. Dân số trẻ</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-2" value="C" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>C. Già hóa dân số</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-100 rounded-2xl hover:bg-pink-50 cursor-pointer transition-colors">
+                                <input type="radio" name="q3-2" value="D" class="w-5 h-5 accent-custom-pink mr-3">
+                                <span>D. Tăng nhanh dân nhập cư</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CÂU 4: ĐÚNG SAI -->
+            <div id="card-q4" class="question-card bg-white p-6 rounded-3xl shadow-md border-4 border-transparent">
+                <h3 class="text-xl font-bold text-custom-pink mb-4">CÂU 4 – ĐÚNG / SAI (4 điểm)</h3>
+                <p class="mb-6 font-medium text-gray-700 italic">Chọn Đúng hoặc Sai cho mỗi phát biểu dưới đây:</p>
+                <div class="overflow-hidden rounded-2xl border-2 border-gray-100">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-4 font-bold text-custom-blue">Nội dung phát biểu</th>
+                                <th class="p-4 font-bold text-custom-blue w-32 text-center">Lựa chọn</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ts-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CÂU 5: TÌNH HUỐNG -->
+            <div id="card-q5" class="question-card bg-white p-6 rounded-3xl shadow-md border-4 border-transparent">
+                <h3 class="text-xl font-bold text-custom-pink mb-4">CÂU 5 – TÌNH HUỐNG (4 điểm)</h3>
+                <div class="bg-custom-yellow/20 p-4 rounded-2xl mb-6 border-l-8 border-custom-yellow">
+                    <p class="font-bold text-custom-blue">Tình huống:</p>
+                    <p class="italic">"Nhật Bản là quốc gia nghèo tài nguyên khoáng sản nhưng vẫn trở thành cường quốc kinh tế hàng đầu thế giới."</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block font-bold text-custom-blue mb-2">1. Nêu 2 khó khăn tự nhiên: (2đ)</label>
+                        <textarea id="q5-kh" rows="3" class="w-full p-4 rounded-2xl border-2 border-gray-200" placeholder="Ví dụ: Địa hình nhiều núi, thường xuyên động đất..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-custom-blue mb-2">2. Nêu 2 nguyên nhân giúp Nhật Bản phát triển kinh tế: (2đ)</label>
+                        <textarea id="q5-nn" rows="3" class="w-full p-4 rounded-2xl border-2 border-gray-200" placeholder="Ví dụ: Con người trình độ cao, ứng dụng công nghệ..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button Area -->
+            <div class="flex justify-center mt-12 mb-20">
+                <button onclick="gradeAll()" class="bg-custom-blue text-white px-12 py-5 rounded-3xl text-2xl font-bold shadow-2xl hover:scale-105 active:scale-95 transition-transform">
+                    CHẤM ĐIỂM
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS OVERLAY -->
+        <div id="result-overlay" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-[40px] max-w-2xl w-full p-10 text-center shadow-inner border-8 border-custom-yellow relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-custom-pink rounded-full opacity-10"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-custom-blue rounded-full opacity-10"></div>
+                
+                <h2 class="text-3xl font-bold text-custom-blue mb-2">KẾT QUẢ BÀI LÀM</h2>
+                <div class="my-6 space-y-2">
+                    <p class="text-xl">Học sinh: <span id="res-name" class="font-bold text-custom-pink"></span></p>
+                    <p class="text-xl">Lớp: <span id="res-class" class="font-bold text-custom-pink"></span></p>
+                </div>
+                
+                <div class="flex justify-center items-center gap-8 my-8">
+                    <div class="text-center">
+                        <div class="text-6xl font-black text-custom-blue" id="res-score">0</div>
+                        <div class="text-sm font-bold opacity-60">TỔNG ĐIỂM / 20</div>
+                    </div>
+                    <div class="w-1 h-20 bg-gray-100"></div>
+                    <div class="text-center">
+                        <div class="text-6xl font-black text-custom-pink" id="res-correct">0</div>
+                        <div class="text-sm font-bold opacity-60">CÂU ĐÚNG 100% / 5</div>
+                    </div>
+                </div>
+
+                <div id="res-msg" class="text-2xl font-bold p-6 rounded-3xl mb-8">
+                    -
+                </div>
+
+                <button onclick="location.reload()" class="bg-custom-blue text-white px-8 py-4 rounded-2xl font-bold">
+                    LÀM LẠI BÀI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data for True/False
+        const q4Data = [
+            { t: "Nhật Bản gồm 4 đảo lớn là Hô-cai-đô, Hôn-su, Xi-cô-cư và Kiu-xiu.", a: "T" },
+            { t: "Nhật Bản nằm ở phía đông châu Á.", a: "T" },
+            { t: "Nhật Bản không tiếp giáp biển.", a: "F" },
+            { t: "Nhật Bản nằm trong vành đai lửa Thái Bình Dương.", a: "T" },
+            { t: "Địa hình Nhật Bản chủ yếu là đồng bằng rộng lớn.", a: "F" },
+            { t: "Đồng bằng của Nhật Bản thường nhỏ hẹp và ven biển.", a: "T" },
+            { t: "Sông ngòi Nhật Bản dài và chảy chậm.", a: "F" },
+            { t: "Nhật Bản có tiềm năng lớn về thủy điện.", a: "T" },
+            { t: "Nhật Bản là quốc gia giàu tài nguyên khoáng sản.", a: "F" },
+            { t: "Phần lớn nguyên liệu công nghiệp của Nhật Bản phải nhập khẩu.", a: "T" },
+            { t: "Vùng biển Nhật Bản nghèo nguồn lợi hải sản.", a: "F" },
+            { t: "Nhật Bản có dân số đang già hóa.", a: "T" },
+            { t: "Tỉ lệ gia tăng tự nhiên của Nhật Bản hiện nay thấp.", a: "T" },
+            { t: "Mật độ dân số Nhật Bản thuộc loại cao trên thế giới.", a: "T" },
+            { t: "Dân cư phân bố đồng đều trên toàn lãnh thổ.", a: "F" },
+            { t: "Nhật Bản có tuổi thọ trung bình thuộc nhóm cao nhất thế giới.", a: "T" }
+        ];
+
+        // Populate Q4 table
+        const tbody = document.getElementById('ts-table-body');
+        q4Data.forEach((item, i) => {
+            const row = document.createElement('tr');
+            row.className = i % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+            row.innerHTML = `
+                <td class="p-4 text-gray-800">${i+1}. ${item.t}</td>
+                <td class="p-4 flex gap-2 justify-center">
+                    <button onclick="selectTF(${i}, 'T', this)" class="q4-btn-${i} px-3 py-1 rounded-lg border-2 border-gray-200 hover:border-custom-pink transition-all font-bold text-xs" data-val="T">ĐÚNG</button>
+                    <button onclick="selectTF(${i}, 'F', this)" class="q4-btn-${i} px-3 py-1 rounded-lg border-2 border-gray-200 hover:border-custom-pink transition-all font-bold text-xs" data-val="F">SAI</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        const q4UserAnswers = Array(16).fill(null);
+        function selectTF(idx, val, btn) {
+            q4UserAnswers[idx] = val;
+            document.querySelectorAll(`.q4-btn-${idx}`).forEach(b => {
+                b.classList.remove('bg-custom-pink', 'text-white', 'border-custom-pink');
+                b.classList.add('bg-transparent', 'text-gray-500', 'border-gray-200');
+            });
+            btn.classList.add('bg-custom-pink', 'text-white', 'border-custom-pink');
+            btn.classList.remove('text-gray-500', 'border-gray-200');
+        }
+
+        // Drag and Drop Logic
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            var target = ev.target;
+            while(target && !target.classList.contains('drop-zone') && !target.id.includes('pool')) {
+                target = target.parentElement;
+            }
+            if(target) target.appendChild(document.getElementById(data));
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('name-input').value.trim();
+            const cls = document.getElementById('class-input').value.trim();
+            if(!name || !cls) {
+                alert("Vui lòng nhập đầy đủ Họ tên và Lớp để bắt đầu!");
+                return;
+            }
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('display-class').innerText = cls;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function gradeAll() {
+            let totalScore = 0;
+            let perfectCount = 0;
+
+            // Q1 Grading (4 points)
+            const zoneA = document.getElementById('drop-A').children;
+            const zoneB = document.getElementById('drop-B').children;
+            const zoneC = document.getElementById('drop-C').children;
+            const zoneD = document.getElementById('drop-D').children;
+            
+            let q1Correct = 0;
+            // Check counts and contents
+            // A should have 4 items: drag-1, drag-3, drag-7, drag-8
+            // B should have 1 item: drag-4
+            // C should have 2 items: drag-2, drag-6
+            // D should have 1 item: drag-5
+            const checkZone = (zone, expectedIds) => {
+                if(zone.length !== expectedIds.length) return false;
+                const ids = Array.from(zone).map(el => el.id);
+                return expectedIds.every(id => ids.includes(id));
+            };
+
+            const q1Status = checkZone(zoneA, ['drag-1', 'drag-3', 'drag-7', 'drag-8']) &&
+                             checkZone(zoneB, ['drag-4']) &&
+                             checkZone(zoneC, ['drag-2', 'drag-6']) &&
+                             checkZone(zoneD, ['drag-5']);
+
+            if(q1Status) {
+                totalScore += 4;
+                perfectCount++;
+                document.getElementById('card-q1').classList.add('correct-border');
+            } else {
+                document.getElementById('card-q1').classList.add('wrong-border');
+            }
+
+            // Q2 Grading (4 points)
+            const q2Answers = { '1':'B', '2':'A', '3':'D', '4':'C', '5':'E', '6':'F' };
+            let q2Perfect = true;
+            for(let i=1; i<=6; i++) {
+                if(document.getElementById(`q2-${i}`).value !== q2Answers[i]) q2Perfect = false;
+            }
+            if(q2Perfect) {
+                totalScore += 4;
+                perfectCount++;
+                document.getElementById('card-q2').classList.add('correct-border');
+            } else {
+                document.getElementById('card-q2').classList.add('wrong-border');
+            }
+
+            // Q3 Grading (4 points)
+            const q31 = document.querySelector('input[name="q3-1"]:checked')?.value;
+            const q32 = document.querySelector('input[name="q3-2"]:checked')?.value;
+            if(q31 === 'C' && q32 === 'C') {
+                totalScore += 4;
+                perfectCount++;
+                document.getElementById('card-q3').classList.add('correct-border');
+            } else {
+                document.getElementById('card-q3').classList.add('wrong-border');
+            }
+
+            // Q4 Grading (4 points)
+            let q4Perfect = true;
+            q4Data.forEach((item, i) => {
+                if(q4UserAnswers[i] !== item.a) q4Perfect = false;
+            });
+            if(q4Perfect && !q4UserAnswers.includes(null)) {
+                totalScore += 4;
+                perfectCount++;
+                document.getElementById('card-q4').classList.add('correct-border');
+            } else {
+                document.getElementById('card-q4').classList.add('wrong-border');
+            }
+
+            // Q5 Grading (4 points)
+            // Scoring Q5 is tricky with text, we look for keywords from the provided keys.
+            const khInput = document.getElementById('q5-kh').value.toLowerCase();
+            const nnInput = document.getElementById('q5-nn').value.toLowerCase();
+            
+            const khKeywords = ["nhiều núi", "ít đất", "khoáng sản", "động đất", "núi lửa"];
+            const nnKeywords = ["vị trí", "thuận lợi", "trình độ", "kỉ luật", "khoa học", "công nghệ", "kinh tế biển"];
+            
+            let khMatches = khKeywords.filter(k => khInput.includes(k)).length;
+            let nnMatches = nnKeywords.filter(k => nnInput.includes(k)).length;
+            
+            if(khMatches >= 2 && nnMatches >= 2) {
+                totalScore += 4;
+                perfectCount++;
+                document.getElementById('card-q5').classList.add('correct-border');
+            } else {
+                document.getElementById('card-q5').classList.add('wrong-border');
+            }
+
+            // Final Display
+            document.getElementById('res-name').innerText = document.getElementById('name-input').value;
+            document.getElementById('res-class').innerText = document.getElementById('class-input').value;
+            document.getElementById('res-score').innerText = totalScore;
+            document.getElementById('res-correct').innerText = perfectCount;
+            
+            const msgEl = document.getElementById('res-msg');
+            const percent = (totalScore / 20) * 100;
+            if(percent >= 90) {
+                msgEl.innerText = "Xuất sắc! 🎉";
+                msgEl.className = "text-2xl font-bold p-6 rounded-3xl mb-8 bg-green-100 text-green-700";
+            } else if(percent >= 70) {
+                msgEl.innerText = "Tốt! 👍";
+                msgEl.className = "text-2xl font-bold p-6 rounded-3xl mb-8 bg-blue-100 text-blue-700";
+            } else if(percent >= 50) {
+                msgEl.innerText = "Cần luyện thêm! 💪";
+                msgEl.className = "text-2xl font-bold p-6 rounded-3xl mb-8 bg-yellow-100 text-yellow-700";
+            } else {
+                msgEl.innerText = "Xem lại bài nhé! ✍️";
+                msgEl.className = "text-2xl font-bold p-6 rounded-3xl mb-8 bg-red-100 text-red-700";
+            }
+
+            document.getElementById('result-overlay').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
